@@ -11,6 +11,7 @@ import android.os.Build;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -32,7 +33,9 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         super.onNewToken(token);
         Log.d(TAG, "New FCM Token generated: " + token);
         // Ensure refreshed tokens immediately resubscribe to the broadcast topic
-        FirebaseMessaging.getInstance().subscribeToTopic("all_users");
+        if (!FirebaseApp.getApps(this).isEmpty()) {
+            FirebaseMessaging.getInstance().subscribeToTopic("all_users");
+        }
     }
 
     @Override

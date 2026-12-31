@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
@@ -95,6 +96,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void subscribeToNotificationTopic() {
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            Log.w("FCM", "Firebase not configured (missing google-services.json); skipping topic subscription");
+            return;
+        }
         FirebaseMessaging.getInstance().subscribeToTopic("all_users")
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {

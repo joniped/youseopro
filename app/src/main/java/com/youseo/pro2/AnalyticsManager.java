@@ -4,15 +4,20 @@ import android.content.Context;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 
 public class AnalyticsManager {
 
     private static volatile AnalyticsManager instance;
+    @Nullable
     private final FirebaseAnalytics firebaseAnalytics;
 
     private AnalyticsManager(@NonNull Context context) {
-        this.firebaseAnalytics = FirebaseAnalytics.getInstance(context.getApplicationContext());
+        Context appContext = context.getApplicationContext();
+        this.firebaseAnalytics = FirebaseApp.getApps(appContext).isEmpty()
+                ? null
+                : FirebaseAnalytics.getInstance(appContext);
     }
 
     public static AnalyticsManager getInstance(@NonNull Context context) {
@@ -34,6 +39,7 @@ public class AnalyticsManager {
      * Log screen views for activities or fragments.
      */
     public void logScreenView(@NonNull String screenName, @NonNull String screenClass) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName);
         bundle.putString(FirebaseAnalytics.Param.SCREEN_CLASS, screenClass);
@@ -49,6 +55,7 @@ public class AnalyticsManager {
      * Example: logToolUsed("ThumbnailDownloader", "preview_fetched");
      */
     public void logToolUsed(@NonNull String toolName, @Nullable String actionDetail) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("tool_name", toolName);
         if (actionDetail != null && !actionDetail.trim().isEmpty()) {
@@ -61,6 +68,7 @@ public class AnalyticsManager {
      * Log searches (e.g., in Tag Generator, Keyword Research, Channel Details).
      */
     public void logSearch(@NonNull String query, @NonNull String category) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString(FirebaseAnalytics.Param.SEARCH_TERM, query);
         bundle.putString(FirebaseAnalytics.Param.CONTENT_TYPE, category);
@@ -71,6 +79,7 @@ public class AnalyticsManager {
      * Log thumbnail downloads (HD vs MaxRes).
      */
     public void logThumbnailDownload(@NonNull String quality, @NonNull String videoId) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("quality", quality);
         bundle.putString("video_id", videoId);
@@ -81,6 +90,7 @@ public class AnalyticsManager {
      * Log AI Content Generation outputs.
      */
     public void logAiGeneration(@NonNull String formatType, boolean isSuccess) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("format_type", formatType);
         bundle.putBoolean("is_success", isSuccess);
@@ -91,6 +101,7 @@ public class AnalyticsManager {
      * Log Rank Checker queries.
      */
     public void logRankCheck(@NonNull String keyword, int rankFound) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("keyword", keyword);
         bundle.putInt("rank_position", rankFound);
@@ -106,6 +117,7 @@ public class AnalyticsManager {
      * Track full-screen ad impressions and completions.
      */
     public void logAdImpression(@NonNull String adType, @NonNull String placementId) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("ad_type", adType);
         bundle.putString("placement_id", placementId);
@@ -116,6 +128,7 @@ public class AnalyticsManager {
      * Track rewarded video completions.
      */
     public void logAdRewardEarned(@NonNull String placementId) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("placement_id", placementId);
         firebaseAnalytics.logEvent("ad_reward_earned", bundle);
@@ -125,6 +138,7 @@ public class AnalyticsManager {
      * Track ad load or show errors.
      */
     public void logAdFailure(@NonNull String adType, @NonNull String placementId, @NonNull String errorReason) {
+        if (firebaseAnalytics == null) return;
         Bundle bundle = new Bundle();
         bundle.putString("ad_type", adType);
         bundle.putString("placement_id", placementId);
